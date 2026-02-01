@@ -1,0 +1,682 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>TV Remote Pro</title>
+    <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;700&family=Outfit:wght@300;500;700;900&display=swap" rel="stylesheet">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        :root {
+            --bg: #0a0e1a;
+            --surface: #151b2e;
+            --surface-light: #1f2842;
+            --accent: #00ffaa;
+            --accent-dim: #00ffaa33;
+            --text: #e8f0ff;
+            --text-dim: #7a8599;
+        }
+
+        body {
+            font-family: 'Outfit', sans-serif;
+            background: var(--bg);
+            color: var(--text);
+            min-height: 100vh;
+            overflow-x: hidden;
+        }
+
+        body::before {
+            content: '';
+            position: fixed;
+            inset: 0;
+            background: 
+                radial-gradient(circle at 20% 50%, rgba(0, 255, 170, 0.03) 0%, transparent 50%),
+                radial-gradient(circle at 80% 80%, rgba(255, 51, 102, 0.03) 0%, transparent 50%);
+            pointer-events: none;
+        }
+
+        .container {
+            max-width: 600px;
+            margin: 0 auto;
+            padding: 20px;
+            position: relative;
+            z-index: 1;
+        }
+
+        .header {
+            text-align: center;
+            margin-bottom: 40px;
+            padding-top: 20px;
+        }
+
+        .logo {
+            font-size: 1.8rem;
+            font-weight: 900;
+            letter-spacing: -0.5px;
+            background: linear-gradient(135deg, var(--accent) 0%, #00ccff 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            margin-bottom: 8px;
+        }
+
+        .subtitle {
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 0.7rem;
+            color: var(--text-dim);
+            text-transform: uppercase;
+            letter-spacing: 2px;
+        }
+
+        .card {
+            background: var(--surface);
+            border-radius: 20px;
+            padding: 24px;
+            margin-bottom: 20px;
+            border: 1px solid rgba(255, 255, 255, 0.05);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 1px;
+            background: linear-gradient(90deg, transparent, var(--accent), transparent);
+            opacity: 0.3;
+        }
+
+        .card-title {
+            font-size: 0.85rem;
+            font-weight: 700;
+            color: var(--accent);
+            margin-bottom: 20px;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .status-dot {
+            width: 6px;
+            height: 6px;
+            border-radius: 50%;
+            background: var(--text-dim);
+        }
+
+        .status-dot.active {
+            background: var(--accent);
+            box-shadow: 0 0 8px var(--accent);
+            animation: pulse 2s ease-in-out infinite;
+        }
+
+        @keyframes pulse {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.5; }
+        }
+
+        .input-group {
+            margin-bottom: 16px;
+        }
+
+        label {
+            display: block;
+            font-size: 0.7rem;
+            color: var(--text-dim);
+            margin-bottom: 8px;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            font-weight: 600;
+        }
+
+        input, select {
+            width: 100%;
+            padding: 14px 16px;
+            background: var(--bg);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 12px;
+            color: var(--text);
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 0.9rem;
+            transition: all 0.2s;
+        }
+
+        input:focus, select:focus {
+            outline: none;
+            border-color: var(--accent);
+            box-shadow: 0 0 0 3px var(--accent-dim);
+        }
+
+        .btn {
+            width: 100%;
+            padding: 16px;
+            background: var(--surface-light);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 12px;
+            color: var(--text);
+            font-family: 'Outfit', sans-serif;
+            font-size: 0.9rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .btn:hover {
+            background: var(--accent);
+            color: var(--bg);
+            transform: translateY(-2px);
+        }
+
+        .btn.primary {
+            background: var(--accent);
+            color: var(--bg);
+            border: none;
+        }
+
+        .btn:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+
+        .tv-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
+            gap: 12px;
+            margin-top: 20px;
+        }
+
+        .tv-card {
+            background: var(--surface-light);
+            border: 2px solid transparent;
+            border-radius: 16px;
+            padding: 16px;
+            cursor: pointer;
+            transition: all 0.3s;
+            position: relative;
+            aspect-ratio: 1;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            text-align: center;
+        }
+
+        .tv-card:hover {
+            border-color: var(--accent);
+            transform: translateY(-4px);
+            box-shadow: 0 8px 20px var(--accent-dim);
+        }
+
+        .tv-card.selected {
+            border-color: var(--accent);
+            background: var(--accent-dim);
+        }
+
+        .tv-card .tv-icon {
+            font-size: 2rem;
+            margin-bottom: 8px;
+        }
+
+        .tv-card .tv-name {
+            font-size: 0.75rem;
+            font-weight: 700;
+            margin-bottom: 4px;
+        }
+
+        .tv-card .tv-ip {
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 0.65rem;
+            color: var(--text-dim);
+        }
+
+        .tv-card .tv-status {
+            position: absolute;
+            top: 8px;
+            right: 8px;
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            background: var(--accent);
+            box-shadow: 0 0 8px var(--accent);
+        }
+
+        .loading {
+            display: inline-block;
+            width: 14px;
+            height: 14px;
+            border: 2px solid rgba(255, 255, 255, 0.2);
+            border-top-color: var(--accent);
+            border-radius: 50%;
+            animation: spin 0.8s linear infinite;
+        }
+
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+
+        .remote-section {
+            display: none;
+        }
+
+        .remote-section.active {
+            display: block;
+            animation: fadeIn 0.5s;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .remote-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 10px;
+            margin-bottom: 20px;
+        }
+
+        .remote-btn {
+            aspect-ratio: 1;
+            background: var(--surface-light);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 14px;
+            color: var(--text);
+            font-size: 0.7rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            gap: 6px;
+            text-transform: uppercase;
+        }
+
+        .remote-btn:active {
+            transform: scale(0.95);
+        }
+
+        .remote-btn:hover {
+            background: var(--accent);
+            color: var(--bg);
+        }
+
+        .remote-btn .icon {
+            font-size: 1.5rem;
+        }
+
+        .dpad {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 8px;
+            max-width: 240px;
+            margin: 0 auto 20px;
+        }
+
+        .dpad-btn {
+            aspect-ratio: 1;
+            background: var(--surface-light);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 12px;
+            color: var(--text);
+            font-size: 1.5rem;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.2s;
+        }
+
+        .dpad-btn:hover {
+            background: var(--accent);
+            color: var(--bg);
+        }
+
+        .dpad-btn.ok {
+            background: var(--accent);
+            color: var(--bg);
+            font-weight: 700;
+            font-size: 0.9rem;
+        }
+
+        .info-text {
+            text-align: center;
+            font-size: 0.8rem;
+            color: var(--text-dim);
+            margin-top: 12px;
+            font-family: 'JetBrains Mono', monospace;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <div class="logo">TV REMOTE PRO</div>
+            <div class="subtitle">Network Controller</div>
+        </div>
+
+        <!-- Scanner Card -->
+        <div class="card">
+            <div class="card-title">
+                <span class="status-dot" id="scanStatus"></span>
+                Netzwerk Scanner
+            </div>
+
+            <div class="input-group">
+                <label>IP-Adresse (optional)</label>
+                <input type="text" id="manualIP" placeholder="192.168.1.100">
+            </div>
+
+            <div class="input-group">
+                <label>API Version</label>
+                <select id="apiVersion">
+                    <option value="6">v6 (Neuere Modelle)</option>
+                    <option value="1">v1 (Ältere Modelle)</option>
+                </select>
+            </div>
+
+            <button class="btn primary" onclick="scanNetwork()" id="scanBtn">
+                <span id="scanBtnText">🔍 Netzwerk Scannen</span>
+            </button>
+
+            <button class="btn" onclick="connectManual()" style="margin-top: 12px;">
+                ➜ Manuelle Verbindung
+            </button>
+
+            <div class="info-text" id="scanInfo">Bereit zum Scannen</div>
+        </div>
+
+        <!-- TV Grid -->
+        <div class="card" id="tvGridCard" style="display: none;">
+            <div class="card-title">
+                <span class="status-dot active"></span>
+                Gefundene TVs (<span id="tvCount">0</span>)
+            </div>
+            <div class="tv-grid" id="tvGrid"></div>
+        </div>
+
+        <!-- Remote Controls -->
+        <div class="remote-section" id="remoteSection">
+            <div class="card">
+                <div class="card-title">
+                    <span class="status-dot active"></span>
+                    Fernbedienung
+                </div>
+
+                <div class="remote-grid">
+                    <button class="remote-btn" onclick="sendKey('Standby')">
+                        <span class="icon">⏻</span>
+                        Power
+                    </button>
+                    <button class="remote-btn" onclick="sendKey('Source')">
+                        <span class="icon">📺</span>
+                        Source
+                    </button>
+                    <button class="remote-btn" onclick="sendKey('Home')">
+                        <span class="icon">🏠</span>
+                        Home
+                    </button>
+                </div>
+
+                <div class="dpad">
+                    <div></div>
+                    <button class="dpad-btn" onclick="sendKey('CursorUp')">▲</button>
+                    <div></div>
+                    <button class="dpad-btn" onclick="sendKey('CursorLeft')">◄</button>
+                    <button class="dpad-btn ok" onclick="sendKey('Confirm')">OK</button>
+                    <button class="dpad-btn" onclick="sendKey('CursorRight')">►</button>
+                    <div></div>
+                    <button class="dpad-btn" onclick="sendKey('CursorDown')">▼</button>
+                    <div></div>
+                </div>
+
+                <div class="remote-grid">
+                    <button class="remote-btn" onclick="sendKey('Back')">
+                        <span class="icon">↩</span>
+                        Back
+                    </button>
+                    <button class="remote-btn" onclick="sendKey('Options')">
+                        <span class="icon">⚙</span>
+                        Options
+                    </button>
+                    <button class="remote-btn" onclick="sendKey('VolumeUp')">
+                        <span class="icon">🔊</span>
+                        Vol+
+                    </button>
+                    <button class="remote-btn" onclick="sendKey('PlayPause')">
+                        <span class="icon">⏯</span>
+                        Play
+                    </button>
+                    <button class="remote-btn" onclick="sendKey('Mute')">
+                        <span class="icon">🔇</span>
+                        Mute
+                    </button>
+                    <button class="remote-btn" onclick="sendKey('VolumeDown')">
+                        <span class="icon">🔉</span>
+                        Vol-
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let selectedTV = null;
+        let discoveredTVs = [];
+        let scanning = false;
+
+        function getLocalSubnet() {
+            const manualIP = document.getElementById('manualIP').value;
+            if (manualIP && manualIP.match(/^\d{1,3}\.\d{1,3}\.\d{1,3}\.\d{1,3}$/)) {
+                const parts = manualIP.split('.');
+                return `${parts[0]}.${parts[1]}.${parts[2]}`;
+            }
+            return '192.168.1';
+        }
+
+        async function checkTV(ip) {
+            const apiVersion = document.getElementById('apiVersion').value;
+            
+            for (let version of [apiVersion, '6', '1']) {
+                try {
+                    const controller = new AbortController();
+                    const timeout = setTimeout(() => controller.abort(), 800);
+                    
+                    const url = `http://${ip}:1925/${version}/system`;
+                    const response = await fetch(url, { 
+                        signal: controller.signal,
+                        mode: 'cors'
+                    });
+                    
+                    clearTimeout(timeout);
+                    
+                    if (response.ok) {
+                        const data = await response.json();
+                        return {
+                            ip: ip,
+                            name: data.name || 'Philips TV',
+                            model: data.model || '',
+                            api: version,
+                            online: true
+                        };
+                    }
+                } catch (e) {
+                    // Ignore
+                }
+            }
+            return null;
+        }
+
+        async function scanNetwork() {
+            if (scanning) return;
+            
+            scanning = true;
+            discoveredTVs = [];
+            
+            const scanBtn = document.getElementById('scanBtn');
+            const scanBtnText = document.getElementById('scanBtnText');
+            const scanStatus = document.getElementById('scanStatus');
+            const scanInfo = document.getElementById('scanInfo');
+            
+            scanBtn.disabled = true;
+            scanBtnText.innerHTML = '<span class="loading"></span> Scanne...';
+            scanStatus.classList.add('active');
+            scanInfo.textContent = 'Suche TVs im Netzwerk...';
+            
+            const subnet = getLocalSubnet();
+            const promises = [];
+            
+            for (let i = 1; i <= 254; i++) {
+                const ip = `${subnet}.${i}`;
+                promises.push(
+                    checkTV(ip).then(tv => {
+                        if (tv) {
+                            discoveredTVs.push(tv);
+                            updateTVGrid();
+                            scanInfo.textContent = `${discoveredTVs.length} TV(s) gefunden`;
+                        }
+                    })
+                );
+                
+                if (i % 50 === 0) {
+                    await Promise.all(promises.splice(0, 50));
+                }
+            }
+            
+            await Promise.all(promises);
+            
+            scanning = false;
+            scanBtn.disabled = false;
+            scanBtnText.textContent = '🔍 Netzwerk Scannen';
+            scanStatus.classList.remove('active');
+            
+            if (discoveredTVs.length === 0) {
+                scanInfo.textContent = 'Keine TVs gefunden';
+            } else {
+                scanInfo.textContent = `${discoveredTVs.length} TV(s) gefunden!`;
+            }
+        }
+
+        function updateTVGrid() {
+            const grid = document.getElementById('tvGrid');
+            const card = document.getElementById('tvGridCard');
+            const count = document.getElementById('tvCount');
+            
+            if (discoveredTVs.length === 0) {
+                card.style.display = 'none';
+                return;
+            }
+            
+            card.style.display = 'block';
+            count.textContent = discoveredTVs.length;
+            
+            grid.innerHTML = discoveredTVs.map((tv, index) => `
+                <div class="tv-card ${selectedTV?.ip === tv.ip ? 'selected' : ''}" 
+                     onclick="selectTV(${index})">
+                    <div class="tv-status"></div>
+                    <div class="tv-icon">📺</div>
+                    <div class="tv-name">${tv.name}</div>
+                    <div class="tv-ip">${tv.ip}</div>
+                </div>
+            `).join('');
+        }
+
+        function selectTV(index) {
+            selectedTV = discoveredTVs[index];
+            updateTVGrid();
+            showRemote();
+            localStorage.setItem('selected_tv', JSON.stringify(selectedTV));
+        }
+
+        async function connectManual() {
+            const ip = document.getElementById('manualIP').value.trim();
+            
+            if (!ip) {
+                alert('Bitte IP-Adresse eingeben');
+                return;
+            }
+            
+            const scanInfo = document.getElementById('scanInfo');
+            scanInfo.textContent = 'Verbinde...';
+            
+            const tv = await checkTV(ip);
+            
+            if (tv) {
+                discoveredTVs = [tv];
+                selectedTV = tv;
+                updateTVGrid();
+                showRemote();
+                scanInfo.textContent = `Verbunden mit ${tv.name}`;
+            } else {
+                scanInfo.textContent = 'Verbindung fehlgeschlagen';
+            }
+        }
+
+        function showRemote() {
+            document.getElementById('remoteSection').classList.add('active');
+        }
+
+        async function sendKey(key) {
+            if (!selectedTV) {
+                alert('Bitte zuerst TV auswählen');
+                return;
+            }
+            
+            try {
+                const url = `http://${selectedTV.ip}:1925/${selectedTV.api}/input/key`;
+                await fetch(url, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ key: key })
+                });
+                
+                event.target.style.transform = 'scale(0.9)';
+                setTimeout(() => event.target.style.transform = '', 100);
+            } catch (error) {
+                console.error('Error:', error);
+            }
+        }
+
+        window.addEventListener('load', () => {
+            const saved = localStorage.getItem('selected_tv');
+            if (saved) {
+                selectedTV = JSON.parse(saved);
+                discoveredTVs = [selectedTV];
+                updateTVGrid();
+                showRemote();
+                document.getElementById('scanInfo').textContent = `Zuletzt: ${selectedTV.name}`;
+            }
+        });
+
+        document.addEventListener('keydown', (e) => {
+            if (!selectedTV) return;
+            const keyMap = {
+                'ArrowUp': 'CursorUp',
+                'ArrowDown': 'CursorDown',
+                'ArrowLeft': 'CursorLeft',
+                'ArrowRight': 'CursorRight',
+                'Enter': 'Confirm',
+                'Backspace': 'Back',
+                ' ': 'PlayPause'
+            };
+            if (keyMap[e.key]) {
+                e.preventDefault();
+                sendKey(keyMap[e.key]);
+            }
+        });
+    </script>
+</body>
+</html>
